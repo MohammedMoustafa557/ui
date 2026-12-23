@@ -190,6 +190,29 @@ export function applyRtlMapping(input: string) {
         }
       }
 
+      // When a panel's physical inset becomes logical, its slide animation
+      // must follow the same edge. Keep explicit physical side variants intact.
+      const panelEdge = input.split(" ").find((token) =>
+        token === "right-0" || token === "left-0"
+      )
+      if (
+        panelEdge &&
+        !variant?.includes("data-[side=") &&
+        !variant?.includes("rtl:") &&
+        !variant?.includes("ltr:")
+      ) {
+        const edge = panelEdge === "right-0" ? "right" : "left"
+        const opposite = edge === "right" ? "left" : "right"
+        for (const prefix of ["slide-in-from-", "slide-out-to-"]) {
+          const physical = prefix + edge
+          if (value === physical || value.startsWith(physical + "-")) {
+            const swapped = value.replace(physical, prefix + opposite)
+            const rtlClass = variant ? `rtl:${variant}:${swapped}` : `rtl:${swapped}`
+            return [className, rtlClass + (modifier ? `/${modifier}` : "")]
+          }
+        }
+      }
+
       // Check for slide animations inside logical side variants.
       // e.g., data-[side=inline-start]:slide-in-from-right-2 → data-[side=inline-start]:slide-in-from-end-2
       for (const [
