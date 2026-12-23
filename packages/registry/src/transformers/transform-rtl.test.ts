@@ -142,6 +142,22 @@ describe("applyRtlMapping", () => {
     )
   })
 
+  it("mirrors slide animations when panel insets become logical", () => {
+    expect(
+      applyRtlMapping("right-0 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right")
+    ).toBe(
+      "end-0 data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-right rtl:data-[state=closed]:slide-out-to-left"
+    )
+    expect(
+      applyRtlMapping("left-0 data-[state=open]:slide-in-from-left-10 data-[state=closed]:slide-out-to-left-10")
+    ).toBe(
+      "start-0 data-[state=open]:slide-in-from-left-10 rtl:data-[state=open]:slide-in-from-right-10 data-[state=closed]:slide-out-to-left-10 rtl:data-[state=closed]:slide-out-to-right-10"
+    )
+    expect(applyRtlMapping("top-0 slide-in-from-top")).toBe(
+      "top-0 slide-in-from-top"
+    )
+  })
+
   it("does not transform slide animations inside physical side variants", () => {
     // Physical side variants should keep physical slide directions.
     expect(applyRtlMapping("data-[side=left]:slide-in-from-right-2")).toBe(
